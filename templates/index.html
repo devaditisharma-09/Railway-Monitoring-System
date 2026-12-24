@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRIS RFID Train Profile System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1e293b;
+            padding: 20px 40px;
+            border-bottom: 2px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            color: #f1f5f9;
+            letter-spacing: 1px;
+        }
+
+        header span {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .container { padding: 32px 40px; }
+
+        /* Summary Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .card .label {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Train Table */
+        .section-title {
+            font-size: 16px;
+            color: #94a3b8;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: #0f172a;
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-top: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        tr:hover td { background: #263348; cursor: pointer; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-verified  { background: #14532d; color: #4ade80; }
+        .badge-ok        { background: #14532d; color: #4ade80; }
+        .badge-warning   { background: #713f12; color: #fbbf24; }
+        .badge-critical  { background: #7f1d1d; color: #f87171; }
+        .badge-dummy     { background: #7f1d1d; color: #f87171; }
+
+        .train-link { color: #3b82f6; text-decoration: none; font-weight: 600; }
+        .train-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>🚆 CRIS RFID Train Profile System</h1>
+        <span>Centre for Railway Information Systems — RFID Team</span>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- Summary Cards -->
+    <div class="cards">
+        <div class="card">
+            <div class="value">{{ stats.total_trains }}</div>
+            <div class="label">Total Trains</div>
+        </div>
+        <div class="card">
+            <div class="value">{{ stats.total_assets }}</div>
+            <div class="label">Total Assets</div>
+        </div>
+        <div class="card">
+            <div class="value">{{ stats.engines }}</div>
+            <div class="label">Engines</div>
+        </div>
+        <div class="card">
+            <div class="value">{{ stats.coaches }}</div>
+            <div class="label">Coaches</div>
+        </div>
+        <div class="card">
+            <div class="value" style="color:#4ade80">{{ stats.tagged }}</div>
+            <div class="label">Tagged</div>
+        </div>
+        <div class="card">
+            <div class="value" style="color:#f87171">{{ stats.dummy }}</div>
+            <div class="label">Dummy</div>
+        </div>
+        <div class="card">
+            <div class="value" style="color:#4ade80">{{ stats.verified }}</div>
+            <div class="label">Verified</div>
+        </div>
+    </div>
+
+    <!-- Train List -->
+    <div class="section-title">All Trains</div>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Train ID</th>
+                <th>Total Assets</th>
+                <th>Engines</th>
+                <th>Dummy Assets</th>
+                <th>Validation</th>
+                <th>Trust</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in train_list %}
+            <tr onclick="window.location='/train/{{ t.train_id }}'">
+                <td>{{ loop.index }}</td>
+                <td><a class="train-link" href="/train/{{ t.train_id }}">{{ t.train_id }}</a></td>
+                <td>{{ t.total_assets }}</td>
+                <td>{{ t.engine_count }}</td>
+                <td>
+                    {% if t.dummy_count > 0 %}
+                        <span class="badge badge-dummy">{{ t.dummy_count }} DUMMY</span>
+                    {% else %}
+                        <span style="color:#4ade80">✓ None</span>
+                    {% endif %}
+                </td>
+                <td><span class="badge badge-{{ t.val_status | lower }}">{{ t.val_status }}</span></td>
+                <td><span class="badge badge-{{ t.trust | lower }}">{{ t.trust }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

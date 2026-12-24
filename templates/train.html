@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train {{ train_id }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1e293b;
+            padding: 20px 40px;
+            border-bottom: 2px solid #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 { font-size: 20px; color: #f1f5f9; }
+        header a { color: #3b82f6; text-decoration: none; font-size: 13px; }
+        header a:hover { text-decoration: underline; }
+
+        .container { padding: 32px 40px; }
+
+        /* Info Cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #334155;
+        }
+
+        .card .label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        /* Consist Diagram */
+        .section-title {
+            font-size: 14px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .consist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 36px;
+            background: #1e293b;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+        }
+
+        .asset-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .asset-icon {
+            width: 60px;
+            height: 36px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .engine-tagged  { background: #1d4ed8; color: #fff; border: 2px solid #3b82f6; }
+        .engine-dummy   { background: #1e3a5f; color: #93c5fd; border: 2px dashed #3b82f6; }
+        .coach-tagged   { background: #14532d; color: #fff; border: 2px solid #22c55e; }
+        .coach-dummy    { background: #3f1515; color: #fca5a5; border: 2px dashed #ef4444; }
+
+        .asset-num {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        /* Asset Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead { background: #0f172a; }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-top: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-engine  { background: #1d4ed8; color: #fff; }
+        .badge-coach   { background: #1e3a5f; color: #93c5fd; }
+        .badge-tagged  { background: #14532d; color: #4ade80; }
+        .badge-dummy   { background: #7f1d1d; color: #f87171; }
+        .badge-ok      { background: #14532d; color: #4ade80; }
+        .badge-verified{ background: #14532d; color: #4ade80; }
+
+        .tag-id {
+            font-family: monospace;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>🚆 Train Profile — {{ train_id }}</h1>
+    </div>
+    <a href="/">← Back to All Trains</a>
+</header>
+
+<div class="container">
+
+    <!-- Info Cards -->
+    <div class="info-cards">
+        <div class="card">
+            <div class="label">Total Assets</div>
+            <div class="value">{{ assets | length }}</div>
+        </div>
+        <div class="card">
+            <div class="label">TPD1 Axles</div>
+            <div class="value">{{ tpd1_axles }}</div>
+        </div>
+        <div class="card">
+            <div class="label">TPD2 Axles</div>
+            <div class="value">{{ tpd2_axles }}</div>
+        </div>
+        <div class="card">
+            <div class="label">Avg TPD2 Delay</div>
+            <div class="value" style="font-size:20px">{{ avg_delay }}ms</div>
+        </div>
+    </div>
+
+    <!-- Consist Diagram -->
+    <div class="section-title">Train Consist Diagram</div>
+    <div class="consist">
+        {% for asset in assets %}
+            <div class="asset-box">
+                <div class="asset-icon
+                    {% if asset.asset_type == 'ENGINE' and asset.status == 'TAGGED' %}engine-tagged
+                    {% elif asset.asset_type == 'ENGINE' and asset.status == 'DUMMY' %}engine-dummy
+                    {% elif asset.asset_type == 'COACH' and asset.status == 'TAGGED' %}coach-tagged
+                    {% else %}coach-dummy{% endif %}">
+                   {% if asset.asset_type == 'ENGINE' %}ENGINE{% else %}COACH{% endif %}
+                </div>
+                <div class="asset-num">#{{ asset.asset_number }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Asset Table -->
+    <div class="section-title">Asset Details</div>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Asset ID</th>
+                <th>Tag ID</th>
+                <th>Axles</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for asset in assets %}
+            <tr>
+                <td>{{ asset.asset_number }}</td>
+                <td>
+                    <span class="badge badge-{{ asset.asset_type | lower }}">
+                        {{ asset.asset_type }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-{{ asset.status | lower }}">
+                        {{ asset.status }}
+                    </span>
+                </td>
+                <td>{{ asset.asset_id }}</td>
+                <td class="tag-id">
+                    {% if asset.tag_id == '-' %}—
+                    {% else %}{{ asset.tag_id }}{% endif %}
+                </td>
+                <td>{{ asset.axle_count }}</td>
+                <td class="tag-id">{{ asset.start_time }}</td>
+                <td class="tag-id">{{ asset.end_time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>
